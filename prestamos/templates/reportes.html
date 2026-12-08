@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row mt-5">
+    <div class="col-md-12">
+        <h2 class="mb-4 text-purple fw-bold">Reportes Avanzados de la Base de Datos</h2>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-danger">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+
+        <!-- REPORTE 1: PIVOT (CROSSTAB) -->
+        <div class="card mb-4">
+            <div class="card-header-purple">
+                1. Préstamos por Categoría y Mes
+            </div>
+            <div class="card-body p-0">
+                {% if pivot_data %}
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover mb-0 text-center">
+                        <thead class="table-light">
+                            <tr>
+                                {% for col in columnas_pivot %}
+                                    <th>{{ col }}</th>
+                                {% endfor %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for fila in pivot_data %}
+                            <tr>
+                                {% for valor in fila %}
+                                    <td>{{ valor|default_if_none:"-"|stringformat:"s"|cut:" " }}</td>
+                                {% endfor %}
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="p-3 text-muted">No hay datos suficientes para generar el PIVOT.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- REPORTE 2: DENSE_RANK -->
+            <div class="col-md-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-header-purple">
+                        2. Ranking de Categorías
+                    </div>
+                    <div class="card-body p-0">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Categoría</th>
+                                    <th>Total Préstamos</th>
+                                    <th>Posición</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for fila in ranking_data %}
+                                <tr>
+                                    <td>{{ fila.0 }}</td>
+                                    <td>{{ fila.1 }}</td>
+                                    <td><span class="badge bg-purple-dark">#{{ fila.2 }}</span></td>
+                                </tr>
+                                {% empty %}
+                                <tr><td colspan="3" class="text-center">Sin datos</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- REPORTE 3: CASE -->
+            <div class="col-md-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-header-purple">
+                        3. Clasificación de Devoluciones
+                    </div>
+                    <div class="card-body p-0">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Folio</th>
+                                    <th>Devolución</th>
+                                    <th>Clasificación</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for fila in clasificacion_data %}
+                                <tr>
+                                    <td>{{ fila.0 }}</td>
+                                    <td>{{ fila.1|date:"d/m/Y H:i"|default:"Sin devolver" }}</td>
+                                    <td>
+                                        {% if fila.3 == 'A tiempo' %}
+                                            <span class="badge bg-success">{{ fila.3 }}</span>
+                                        {% elif fila.3 == 'Anticipada' %}
+                                            <span class="badge bg-info text-dark">{{ fila.3 }}</span>
+                                        {% elif fila.3 == 'Con retraso' %}
+                                            <span class="badge bg-danger">{{ fila.3 }}</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">{{ fila.3 }}</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr><td colspan="3" class="text-center">Sin datos</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

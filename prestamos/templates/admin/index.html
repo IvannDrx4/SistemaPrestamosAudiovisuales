@@ -1,0 +1,98 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static admin_stats %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+    .dashboard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-bottom: 30px; }
+    .card-reminder { background: white; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); overflow: hidden; }
+    .card-header-rem { padding: 15px; font-weight: bold; font-size: 16px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; }
+    .bg-danger-light { background-color: #ffebee; color: #c62828; }
+    .bg-warning-light { background-color: #fff3e0; color: #ef6c00; }
+    .bg-info-light { background-color: #e3f2fd; color: #1565c0; }
+    .bg-success-light { background-color: #e8f5e9; color: #2e7d32; }
+    .card-list { list-style: none; padding: 0; margin: 0; max-height: 200px; overflow-y: auto; }
+    .card-list li { padding: 10px 15px; border-bottom: 1px solid #eee; font-size: 13px; }
+    .card-list li:last-child { border-bottom: none; }
+    .empty-msg { padding: 15px; color: #777; font-style: italic; text-align: center; font-size: 13px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div id="content-main">
+    {% get_admin_reminders as reminders %}
+    
+    <h2 style="margin-bottom: 20px; font-weight: bold; color: #2a1348;">Tareas Pendientes del Almacén</h2>
+    
+    <div class="dashboard-grid">
+        <!-- ENTREGAS PENDIENTES -->
+        <div class="card-reminder">
+            <div class="card-header-rem bg-info-light">
+                <span>📦 Por Entregar</span>
+                <span>{{ reminders.entregas_pendientes|length }}</span>
+            </div>
+            <ul class="card-list">
+                {% for item in reminders.entregas_pendientes|slice:":10" %}
+                    <li><strong>#{{ item.reserva.folio }}</strong> - {{ item.equipo.inventario }} ({{ item.reserva.solicitante.nombre }})</li>
+                {% empty %}
+                    <li class="empty-msg">No hay reservas por entregar</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <!-- VENCIDAS -->
+        <div class="card-reminder">
+            <div class="card-header-rem bg-danger-light">
+                <span>⚠️ Vencidas</span>
+                <span>{{ reminders.vencidas|length }}</span>
+            </div>
+            <ul class="card-list">
+                {% for item in reminders.vencidas|slice:":10" %}
+                    <li><strong>#{{ item.id_prestamo }}</strong> - {{ item.detalle.equipo.inventario }} <br><small style="color:red;">Venció el {{ item.detalle.reserva.fin|date:"d/m/Y H:i" }}</small></li>
+                {% empty %}
+                    <li class="empty-msg">No hay devoluciones vencidas</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <!-- VENCEN HOY -->
+        <div class="card-reminder">
+            <div class="card-header-rem bg-warning-light">
+                <span>⏰ Vencen Hoy</span>
+                <span>{{ reminders.vencen_hoy|length }}</span>
+            </div>
+            <ul class="card-list">
+                {% for item in reminders.vencen_hoy|slice:":10" %}
+                    <li><strong>#{{ item.id_prestamo }}</strong> - {{ item.detalle.equipo.inventario }} ({{ item.detalle.reserva.solicitante.nombre }})</li>
+                {% empty %}
+                    <li class="empty-msg">No hay devoluciones para hoy</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <!-- VENCEN PRONTO -->
+        <div class="card-reminder">
+            <div class="card-header-rem bg-success-light">
+                <span>📅 Vencen Pronto (7 días)</span>
+                <span>{{ reminders.vencen_pronto|length }}</span>
+            </div>
+            <ul class="card-list">
+                {% for item in reminders.vencen_pronto|slice:":10" %}
+                    <li><strong>#{{ item.id_prestamo }}</strong> - {{ item.detalle.equipo.inventario }} <br><small>Vence: {{ item.detalle.reserva.fin|date:"d/m/Y H:i" }}</small></li>
+                {% empty %}
+                    <li class="empty-msg">No hay devoluciones próximas</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+
+    <hr style="margin: 30px 0;">
+
+    <!-- MANTENER EL LISTADO ORIGINAL DE DJANGO -->
+    <div id="content-main-original">
+        {% for app in app_list %}
+            {% include "admin/app_list.html" with app=app only %}
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

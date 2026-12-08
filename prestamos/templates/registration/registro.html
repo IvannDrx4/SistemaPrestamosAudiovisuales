@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-6 col-lg-5">
+        <div class="card">
+            <div class="card-header-purple text-center">
+                <h4 class="mb-0">Crear Cuenta</h4>
+            </div>
+            <div class="card-body p-4">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <!-- Bucle para mostrar los campos con estilos de Bootstrap -->
+                    {% for field in form %}
+                        <div class="mb-3">
+                            <label class="form-label fw-bold text-purple">{{ field.label }}</label>
+                            {{ field }}
+                            
+                            {% if field.help_text %}
+                                <div class="form-text text-muted" style="font-size: 0.8rem;">
+                                    {{ field.help_text }}
+                                </div>
+                            {% endif %}
+                            
+                            <!-- Errores del campo (ej. si excede los 20 caracteres) -->
+                            {% for error in field.errors %}
+                                <div class="text-danger small fw-bold mt-1">
+                                    ⚠ {{ error }}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endfor %}
+                    
+                    <div class="d-grid gap-2 mt-4">
+                        <button type="submit" class="btn btn-purple btn-lg">Registrarse</button>
+                    </div>
+                </form>
+                
+                <hr class="mt-4 text-muted">
+                <p class="text-center mb-0">¿Ya tienes cuenta? <a href="{% url 'login' %}" class="text-purple fw-bold text-decoration-none">Inicia sesión</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

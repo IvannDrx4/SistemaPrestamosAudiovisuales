@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row mt-5">
+    <div class="col-md-12">
+        <div class="d-flex justify-content-between align-items-center mb-4 bg-white p-4 rounded-4 shadow-sm">
+            <div>
+                <h2 class="mb-1 text-purple fw-bold">Gestión de Almacén</h2>
+                <p class="text-muted mb-0">Panel exclusivo del Encargado. Entrega y recibe equipos.</p>
+            </div>
+        </div>
+
+        <!-- SECCIÓN 1: ENTREGAS PENDIENTES -->
+        <div class="card mb-5">
+            <div class="card-header bg-warning text-dark fw-bold">
+                1. Reservas por Entregar (Dar equipo al usuario)
+            </div>
+            <div class="card-body p-0">
+                {% if reservas_por_entregar %}
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="ps-4">Folio Reserva</th>
+                                    <th>Usuario</th>
+                                    <th>Equipo</th>
+                                    <th>Fecha de Reserva</th>
+                                    <th class="pe-4 text-center">Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for detalle in reservas_por_entregar %}
+                                <tr>
+                                    <td class="ps-4"><strong>#{{ detalle.reserva.folio }}</strong></td>
+                                    <td>{{ detalle.reserva.solicitante.nombre }}</td>
+                                    <td>{{ detalle.equipo.inventario }} - {{ detalle.equipo.categoria.nombre }}</td>
+                                    <td>{{ detalle.reserva.inicio|date:"d/m/Y H:i" }}</td>
+                                    <td class="pe-4 text-center">
+                                        <a href="{% url 'procesar_entrega' detalle.id_detalle %}" class="btn btn-warning btn-sm">
+                                            Entregar Equipo
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <p class="text-muted mb-0">No hay reservas pendientes de entrega.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- SECCIÓN 2: PRÉSTAMOS ACTIVOS -->
+        <div class="card mb-5">
+            <div class="card-header bg-purple-dark text-white fw-bold">
+                2. Equipos en la Calle (Pendientes de que el usuario los devuelva)
+            </div>
+            <div class="card-body p-0">
+                {% if prestamos_activos %}
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="ps-4">Préstamo ID</th>
+                                    <th>Usuario</th>
+                                    <th>Equipo</th>
+                                    <th>Fecha de Entrega</th>
+                                    <th class="pe-4 text-center">Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for prestamo in prestamos_activos %}
+                                <tr>
+                                    <td class="ps-4"><strong>#{{ prestamo.id_prestamo }}</strong></td>
+                                    <td>{{ prestamo.detalle.reserva.solicitante.nombre }}</td>
+                                    <td>{{ prestamo.detalle.equipo.inventario }}</td>
+                                    <td>{{ prestamo.entrega|date:"d/m/Y H:i" }}</td>
+                                    <td class="pe-4 text-center">
+                                        <span class="badge bg-danger">En custodia del usuario</span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <p class="text-muted mb-0">Todos los equipos han sido devueltos.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

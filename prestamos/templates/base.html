@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Préstamo Audiovisual</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f4f2f7; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        
+        /* Paleta de Colores Morados */
+        .bg-purple-dark { background-color: #2a1348 !important; }
+        .bg-purple-light { background-color: #6a1b9a !important; }
+        .text-purple { color: #6a1b9a !important; }
+        
+        .navbar { box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .navbar-brand { font-weight: bold; letter-spacing: 1px; }
+        
+        /* Botones personalizados */
+        .btn-purple { 
+            background-color: #6a1b9a; 
+            color: white; 
+            border: none; 
+            transition: all 0.3s;
+        }
+        .btn-purple:hover { 
+            background-color: #4a148c; 
+            color: white; 
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(106, 27, 154, 0.3);
+        }
+        
+        /* Tarjetas */
+        .card { border: none; border-radius: 12px; overflow: hidden; box-shadow: 0 8px 16px rgba(0,0,0,0.08); }
+        .card-header-purple { background-color: #2a1348; color: white; border-bottom: none; padding: 15px 20px; font-weight: bold;}
+    </style>
+</head>
+<body>
+    <!-- Barra de navegación -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-purple-dark">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'home' %}">🎥 PrestaAudio</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    {% if user.is_authenticated %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'dashboard' %}">📋 Mis Reservas</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-warning" href="{% url 'lista_devoluciones' %}">🔄 Devoluciones</a>
+                        </li>
+                        
+                        {% if user.is_superuser %}
+                        <li class="nav-item">
+                            <a class="nav-link text-warning fw-bold" href="{% url 'reportes' %}">📊 Reportes</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-warning" href="/admin/">⚙️ Admin</a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link text-warning" href="{% url 'gestion_almacen' %}">📦 Almacén</a>
+                        </li>
+                        {% endif %}
+                        
+                        <li class="nav-item ms-lg-3 border-lg-start ps-lg-3 mt-2 mt-lg-0">
+                            <span class="navbar-text text-light me-3">👤 {{ user.username }}</span>
+                        </li>
+                        <li class="nav-item mt-2 mt-lg-0">
+                            <form action="{% url 'logout' %}" method="post" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-outline-light btn-sm">Cerrar Sesión</button>
+                            </form>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'login' %}">Iniciar Sesión</a>
+                        </li>
+                        <li class="nav-item ms-2 mt-2 mt-lg-0">
+                            <a class="btn btn-purple btn-sm px-4" href="{% url 'registro' %}">Registrarse</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Contenido principal -->
+    <div class="container pb-5">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{% if message.tags == 'success' %}success{% else %}danger{% endif %} alert-dismissible fade show mt-3 shadow-sm">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        {% block content %}
+        <!-- Aquí se inyectará el contenido de cada página -->
+        {% endblock %}
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+
+{% block content %}
+{% if es_admin %}
+    <!-- ========================================== -->
+    <!-- VISTA DE ADMINISTRADOR (PANEL DE CONTROL)  -->
+    <!-- ========================================== -->
+    <div class="row mt-5">
+        <div class="col-md-12">
+            <div class="d-flex justify-content-between align-items-center mb-4 bg-white p-4 rounded-4 shadow-sm">
+                <div>
+                    <h2 class="mb-1 text-purple fw-bold">Panel de Control Global</h2>
+                    <p class="text-muted mb-0">Bienvenido de nuevo, Administrador <strong>{{ user.username }}</strong>.</p>
+                </div>
+                <a href="{% url 'gestion_almacen' %}" class="btn btn-purple btn-lg shadow-sm">📦 Ir al Almacén</a>
+            </div>
+
+            <!-- Tarjetas de Estadísticas -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="card text-center p-4 shadow-sm border-0">
+                        <h1 class="display-4 text-primary fw-bold">{{ total_equipos }}</h1>
+                        <p class="text-muted mb-0">Equipos Totales</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-center p-4 shadow-sm border-0">
+                        <h1 class="display-4 text-success fw-bold">{{ equipos_disponibles }}</h1>
+                        <p class="text-muted mb-0">Disponibles</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-center p-4 shadow-sm border-0">
+                        <h1 class="display-4 text-warning fw-bold">{{ entregas_pendientes }}</h1>
+                        <p class="text-muted mb-0">Por Entregar</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-center p-4 shadow-sm border-0">
+                        <h1 class="display-4 text-danger fw-bold">{{ vencidas }}</h1>
+                        <p class="text-muted mb-0">Devoluciones Vencidas</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Accesos Rápidos -->
+            <div class="row">
+                <div class="col-md-6 mb-4">
+                    <div class="card">
+                        <div class="card-header-purple">Accesos Rápidos</div>
+                        <div class="card-body">
+                            <div class="d-grid gap-3">
+                                <a href="{% url 'reportes' %}" class="btn btn-outline-primary text-start">📊 Ver Reportes y Gráficas</a>
+                                <a href="/admin/" class="btn btn-outline-dark text-start">⚙️ Administración de Django</a>
+                                <a href="{% url 'gestion_almacen' %}" class="btn btn-outline-success text-start">🔄 Gestionar Entregas y Devoluciones</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-4">
+                    <div class="card">
+                        <div class="card-header-purple">Resumen de Actividad</div>
+                        <div class="card-body">
+                            <ul class="list-group list-group-flush">
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    Reservas Históricas
+                                    <span class="badge bg-primary rounded-pill">{{ total_reservas }}</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    Préstamos Activos (En la calle)
+                                    <span class="badge bg-warning text-dark rounded-pill">{{ prestamos_activos }}</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+{% else %}
+    <!-- ========================================== -->
+    <!-- VISTA DE USUARIO NORMAL (SUS RESERVAS)     -->
+    <!-- ========================================== -->
+    <div class="row mt-5">
+        <div class="col-md-12">
+            <div class="d-flex justify-content-between align-items-center mb-4 bg-white p-4 rounded-4 shadow-sm">
+                <div>
+                    <h2 class="mb-1 text-purple fw-bold">Panel de Reservas</h2>
+                    <p class="text-muted mb-0">Bienvenido de nuevo, <strong>{{ user.username }}</strong>.</p>
+                </div>
+                <a href="{% url 'crear_reserva' %}" class="btn btn-purple btn-lg shadow-sm">➕ Solicitar Equipo</a>
+            </div>
+            
+            <div class="card">
+                <div class="card-header-purple">
+                    Historial de mis Reservas
+                </div>
+                <div class="card-body p-0">
+                    {% if reservas %}
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="ps-4">Folio</th>
+                                        <th>Equipo(s) Solicitado(s)</th>
+                                        <th>Fecha Inicio</th>
+                                        <th>Fecha Fin</th>
+                                        <th class="text-center">Estado</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for reserva in reservas %}
+                                    <tr>
+                                        <td class="ps-4"><strong>#{{ reserva.folio }}</strong></td>
+                                        <td>
+                                            {% for detalle in reserva.detallereserva_set.all %}
+                                                <span class="badge bg-secondary mb-1">
+                                                    {{ detalle.equipo.inventario }} ({{ detalle.equipo.categoria.nombre }})
+                                                </span><br>
+                                            {% empty %}
+                                                <span class="text-muted">Sin equipos</span>
+                                            {% endfor %}
+                                        </td>
+                                        <td>{{ reserva.inicio|date:"d/m Y H:i" }}</td>
+                                        <td>{{ reserva.fin|date:"d/m Y H:i" }}</td>
+                                        <td class="text-center">
+                                            {% if reserva.estado == 'Confirmada' %}
+                                                <span class="badge bg-success fs-6">Confirmada</span>
+                                            {% elif reserva.estado == 'Pendiente' %}
+                                                <span class="badge bg-warning text-dark fs-6">Pendiente</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary fs-6">{{ reserva.estado }}</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <div class="mb-3" style="font-size: 3rem;">📭</div>
+                            <h4 class="text-muted mb-3">Aún no tienes reservas registradas</h4>
+                            <p>Haz clic en el botón morado de arriba para solicitar tu primer equipo.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}
